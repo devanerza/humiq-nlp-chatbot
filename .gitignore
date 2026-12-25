@@ -1,0 +1,18 @@
+# Local overrides & credentials
+config/database.local.php
+.env
+.env.*
+
+# Logs
+*.log
+logs/
+error_log
+
+# Editor / OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

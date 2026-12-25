@@ -94,6 +94,11 @@ final class NlpService
                 $negWindow = 2;
                 continue;
             }
+            // "berapa lama" menanyakan durasi, bukan keluhan.
+            if ($tokens[$i] === 'lama' && $i > 0 && $tokens[$i - 1] === 'berapa') {
+                $negWindow = max(0, $negWindow - 1);
+                continue;
+            }
             $weight = isset(self::NEGATIVE[$tokens[$i]]) ? -1 : (isset(self::POSITIVE[$tokens[$i]]) ? 1 : 0);
             if ($weight !== 0) {
                 if ($negWindow > 0) {

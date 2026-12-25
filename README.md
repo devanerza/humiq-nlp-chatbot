@@ -2,7 +2,7 @@
 
 > **Humiq** = *human* + *iq*. Asisten virtual HR berbahasa Indonesia yang menjawab pertanyaan karyawan dan dashboard analisis untuk pengelola HR.
 
-**Status:** Draft v1.0 — tahap perancangan (belum diimplementasikan). Lihat [TASK.md](TASK.md) untuk rencana pengerjaan.
+**Status:** Prototipe lokal terimplementasi (v1.0). Lihat [TASK.md](TASK.md) untuk rencana & status, serta [HASIL_PENGUJIAN.md](HASIL_PENGUJIAN.md) untuk hasil 30 skenario black-box.
 
 ---
 
@@ -113,8 +113,10 @@ humiq/
 ├── dashboard.php              # Dashboard analisis pengelola HR
 ├── seed_hr.php                # Seeder 8 intent, 56 pola, jawaban resmi
 ├── database.sql               # DDL 4 tabel
+├── check.php                  # Pemeriksaan mandiri berbasis assert
 ├── PRD.md                     # Product requirements document
 ├── TASK.md                    # Rencana pengerjaan per fase
+├── HASIL_PENGUJIAN.md         # Hasil 30 skenario black-box & analisis
 └── CHECKLIST.md               # Checklist security, dependency, deployment
 ```
 
@@ -171,15 +173,24 @@ Pesan yang ditolak 400/405 tidak dicatat ke `tb_chat_logs`.
 
 ## Instalasi lokal
 
-> Langkah ini berlaku setelah implementasi selesai (lihat [TASK.md](TASK.md)).
-
-**Prasyarat:** PHP 8+ dengan ekstensi `pdo`, `pdo_mysql`, `mbstring`; MySQL; Laragon atau XAMPP; peramban modern.
+**Prasyarat (sudah diverifikasi di lingkungan pengembangan):** PHP 8.4 dengan ekstensi `pdo`, `pdo_mysql`, `mbstring`, `json`; MySQL 8.4 (InnoDB, utf8mb4); Laragon atau XAMPP; peramban modern.
 
 1. Letakkan proyek di direktori web Laragon/XAMPP, misalnya `C:\laragon\www\humiq\`.
 2. Jalankan MySQL, lalu impor `database.sql` (database `db_chatbot_nlp` dibuat otomatis).
-3. Sesuaikan kredensial di `config/database.php`.
-4. Jalankan seeder: `php seed_hr.php`.
-5. Buka `http://localhost/humiq/index.php` untuk chatbot dan `http://localhost/humiq/dashboard.php` untuk dashboard.
+3. Sesuaikan kredensial di `config/database.php`, atau salin override ke `config/database.local.php` (diabaikan Git) yang mengembalikan array konfigurasi lokal.
+4. Jalankan seeder (aman diulang): `php seed_hr.php`.
+5. Buka `http://localhost/humiq/index.php` untuk chatbot dan `http://localhost/humiq/dashboard.php` untuk dashboard. Untuk uji cepat tanpa Apache: `php -S 127.0.0.1:8123` dari akar proyek.
+6. Jalankan pemeriksaan mandiri: `php check.php` (assert Jaccard, stemming, preprocessing B1, sentimen, batas threshold).
+
+**Tailwind CSS:** memakai CDN Play yang dipin ke versi `3.4.17` (`https://cdn.tailwindcss.com/3.4.17`, butuh internet saat halaman dibuka). Tidak ada library grafik, framework frontend, npm, Composer, atau model ML/LLM.
+
+**Sumber data pendukung (U-04):**
+
+- `data/stopwords.txt` — adaptasi daftar stopword umum bahasa Indonesia (gaya Tala/Sastrawi) untuk domain HR, ditambah sapaan/partikel percakapan (`admin`, `tolong`, `dong`, `kak`, `min`).
+- `data/kata-dasar.txt` — daftar kata dasar bahasa Indonesia dan istilah HR yang disusun manual; kaidah imbuhan merujuk Sastrawi (Librian, 2016).
+- `data/new_kamusalay.csv` — adaptasi pola kamus alay/singkatan Indonesia umum yang disaring untuk korpus HR, ditambah alias domain (`reimbursement`, `penggajian`, `absensi`, `alur`, `proses`, `check-in`, `dipotong`).
+
+Data domain HR (8 intent, 56 pola, 8 jawaban resmi) ada di `seed_hr.php`; teks jawaban ditandai `[Kebijakan contoh]`. Balasan fallback generik ada di `ChatbotService::FALLBACK_JAWABAN`.
 
 ## Pengujian
 
@@ -192,7 +203,9 @@ Rencana pengujian black-box terdiri dari 30 skenario:
 | C | Di luar topik (fallback) | 5 |
 | D | Masukan berbahaya & validasi API | 8 |
 
-Rincian skenario dan kriteria lulus ada di [PRD.md](PRD.md) bagian 17. Checklist verifikasi keamanan, dependensi, dan deployment ada di [CHECKLIST.md](CHECKLIST.md).
+Rincian skenario dan kriteria lulus ada di [PRD.md](PRD.md) bagian 17. Hasil aktual, verifikasi KPI dashboard, dan analisis tiga aspek ada di [HASIL_PENGUJIAN.md](HASIL_PENGUJIAN.md). Checklist verifikasi keamanan, dependensi, dan deployment ada di [CHECKLIST.md](CHECKLIST.md).
+
+Pemeriksaan mandiri tanpa framework: `php check.php`.
 
 ## Keamanan & batasan
 
@@ -200,6 +213,7 @@ Rincian skenario dan kriteria lulus ada di [PRD.md](PRD.md) bagian 17. Checklist
 - Output dinamis di-escape dengan `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')` di dashboard dan `textContent` di chatbot.
 - API memvalidasi metode dan panjang pesan; galat detail hanya dicatat ke `error_log()`.
 - **`dashboard.php` tidak memiliki autentikasi** dan hanya untuk prototipe lokal. Jangan paparkan ke jaringan publik.
+- Pesan pengguna disimpan apa adanya di `tb_chat_logs` untuk audit; jangan masukkan data rahasia nyata ke prototipe.
 - Tidak menangani data gaji/pribadi karyawan lain, persetujuan cuti otomatis, sengketa ketenagakerjaan, atau integrasi HRIS.
 - Hanya mendukung Bahasa Indonesia; bukan model generatif/LLM.
 

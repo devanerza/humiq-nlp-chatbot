@@ -864,6 +864,22 @@ Butir di bawah ini adalah hal yang **tidak ditetapkan proposal** atau berisiko, 
 | U-14 | Pengaruh sinonim pada sentimen | `telat` dan `kecewa` adalah kata kanonik sekaligus kata leksikon. | Jalankan normalisasi sinonim sebelum analisis sentimen (sudah sesuai alur, tahap 3 mendahului cabang sentimen). |
 | U-15 | Referensi bukti masalah | Judul referensi Ewen, Gartner, dan HCAMag disusun dari URL. | Verifikasi judul dan tanggal sebelum pengumpulan. |
 
+### 19.1 Keputusan implementasi (P0.1)
+
+Butir U-03 sampai U-13 diadopsi sesuai usulan pada tabel di atas:
+
+- **U-03:** `seed_hr.php` memuat 8 jawaban resmi (1 per intent, ditandai `[Kebijakan contoh]`) dan `ChatbotService` memuat balasan fallback generik berisi saran topik HR.
+- **U-04:** `data/stopwords.txt` (daftar stopword Indonesia umum + sapaan/partikel), `data/kata-dasar.txt` (kamus kata dasar domain HR), `data/new_kamusalay.csv` (slang/singkatan + alias domain). Sumber dicatat di README.
+- **U-05:** Skema JSON respons mengikuti bagian 12: `jawaban`, `topik`, `confidence`, `sentimen {label, skor}`, `is_fallback`, `saran_topik`.
+- **U-06:** Audit log menampilkan kolom waktu, pesan, topik, confidence, sentimen, status fallback; 50 baris terbaru, urut `waktu_chat` menurun.
+- **U-07:** Penyegaran dashboard tiap 7 detik lewat `fetch` berkala ke `dashboard.php` (query parameter `partial=1` mengembalikan fragmen HTML).
+- **U-08:** Skor intent seri dipecah dengan `id` intent terkecil.
+- **U-09:** Satu jawaban resmi per intent (urutan pertama) untuk prototipe.
+- **U-10:** KPI dan grafik diverifikasi manual terhadap hitungan SQL langsung.
+- **U-11:** Kalibrasi kamus sinonim lebih dulu sebelum mengubah threshold.
+- **U-12:** Kelulusan dilaporkan apa adanya per kelompok dan keseluruhan.
+- **U-13:** Bigram `belum cair` dicocokkan lebih dulu sebagai satu entri negatif.
+
 ## 20. Risiko
 
 | Risiko | Dampak | Mitigasi |
@@ -887,12 +903,12 @@ Butir di bawah ini adalah hal yang **tidak ditetapkan proposal** atau berisiko, 
 
 Proyek dianggap selesai bila:
 
-- [ ] `database.sql` membuat empat tabel sesuai DDL, dan `seed_hr.php` mengisi 8 intent, 56 pola (dengan `pola_bersih`), dan jawaban resmi.
-- [ ] Kamus sinonim 12 kelompok dan leksikon sentimen aktif pada `NlpService`.
-- [ ] `api/chat.php` memenuhi spesifikasi bagian 12 (200, 400, 405, 503).
-- [ ] `index.php` dan `dashboard.php` memenuhi KF-08 sampai KF-11.
-- [ ] 30 skenario pada bagian 17.3 dijalankan, hasil aktual dan status Lulus/Gagal terisi.
-- [ ] Analisis tiga aspek (bagian 17.4) ditulis, termasuk kesimpulan tentang *threshold* 0,30.
+- [x] `database.sql` membuat empat tabel sesuai DDL, dan `seed_hr.php` mengisi 8 intent, 56 pola (dengan `pola_bersih`), dan jawaban resmi.
+- [x] Kamus sinonim 12 kelompok dan leksikon sentimen aktif pada `NlpService`.
+- [x] `api/chat.php` memenuhi spesifikasi bagian 12 (200, 400, 405, 503).
+- [x] `index.php` dan `dashboard.php` memenuhi KF-08 sampai KF-11.
+- [x] 30 skenario pada bagian 17.3 dijalankan, hasil aktual dan status Lulus/Gagal terisi.
+- [x] Analisis tiga aspek (bagian 17.4) ditulis, termasuk kesimpulan tentang *threshold* 0,30.
 - [ ] `database.sql` terbaru diekspor, laporan akhir Bab I–V selesai, paket ZIP dan PDF siap (Tahap 4).
 
 ## 23. Daftar rujukan
